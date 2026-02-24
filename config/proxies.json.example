@@ -1,0 +1,37 @@
+{
+  "proxies": [
+    {
+      "host": "proxy1.example.com",
+      "port": 8080,
+      "protocol": "http",
+      "username": null,
+      "password": null,
+      "country": "US",
+      "enabled": true
+    },
+    {
+      "host": "proxy2.example.com",
+      "port": 8080,
+      "protocol": "https",
+      "username": "user",
+      "password": "pass",
+      "country": "US",
+      "enabled": true
+    },
+    {
+      "host": "127.0.0.1",
+      "port": 9050,
+      "protocol": "socks5",
+      "username": null,
+      "password": null,
+      "country": null,
+      "enabled": false,
+      "type": "tor"
+    }
+  ],
+  "rotation": {
+    "strategy": "round_robin",
+    "max_failures": 3,
+    "cooldown": 60000
+  }
+}

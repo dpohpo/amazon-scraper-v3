@@ -1,0 +1,106 @@
+[project]
+name = "amazon-scraper-v3"
+version = "3.0.0"
+description = "Production-grade Amazon scraper with proxy pool, browser automation, and concurrent scheduling"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+authors = [
+    {name = "Alpha-Squad"}
+]
+keywords = ["scraper", "amazon", "web-scraping", "ecommerce", "automation"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Internet :: WWW/HTTP :: Browsers",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+
+dependencies = [
+    # Core
+    "pyyaml>=6.0.0",
+    "pydantic>=2.0.0",
+    "click>=8.1.0",
+
+    # Browser automation
+    "playwright>=1.40.0",
+
+    # Async
+    "asyncio-throttle>=1.0.0",
+
+    # Storage
+    "aiofiles>=23.0.0",
+
+    # Monitoring
+    "prometheus-client>=0.19.0",
+
+    # Logging
+    "loguru>=0.7.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.23.0",
+    "pytest-cov>=4.1.0",
+    "ruff>=0.5.0",
+    "mypy>=1.8.0",
+]
+proxy = [
+    "aiohttp>=3.9.0",
+    "aiosocksy>=0.9.0",
+]
+storage = [
+    "openpyxl>=3.1.0",
+    "pandas>=2.1.0",
+]
+dashboard = [
+    "fastapi>=0.115.0",
+    "uvicorn>=0.30.0",
+    "jinja2>=3.1.0",
+]
+all = [
+    "amazon-scraper-v3[proxy,storage,dashboard]",
+]
+
+[project.scripts]
+amazon-scraper = "src.cli:main"
+amz = "src.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/alpha-squad/amazon-scraper-v3"
+Repository = "https://github.com/alpha-squad/amazon-scraper-v3"
+Issues = "https://github.com/alpha-squad/amazon-scraper-v3/issues"
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP", "B", "C4"]
+ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["src"]
+
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = false
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+addopts = "-v --cov=src --cov-report=html --cov-report=term-missing"

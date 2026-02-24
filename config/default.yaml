@@ -1,0 +1,244 @@
+# Amazon Scraper V3 - Default Configuration
+# 商用级 Amazon 爬虫配置文件
+
+# 应用设置
+app:
+  name: "amazon-scraper-v3"
+  version: "3.0.0"
+  environment: "production"
+  debug: false
+
+# Amazon 站点配置
+amazon:
+  # 支持的站点
+  domains:
+    us: "https://www.amazon.com"
+    cn: "https://www.amazon.cn"
+    jp: "https://www.amazon.co.jp"
+    uk: "https://www.amazon.co.uk"
+    de: "https://www.amazon.de"
+
+  # 默认站点
+  default_domain: "us"
+
+  # 请求超时设置
+  timeout:
+    page_load: 30000      # 页面加载超时 (毫秒)
+    navigation: 15000     # 导航超时 (毫秒)
+    element_wait: 5000    # 元素等待超时 (毫秒)
+
+  # 重试策略
+  retry:
+    max_attempts: 3
+    backoff_base: 2       # 指数退避基数
+    initial_delay: 1000   # 初始延迟 (毫秒)
+
+  # 反爬虫设置
+  anti_detection:
+    random_user_agent: true
+    random_screen_resolution: true
+    random_timezone: true
+    mouse_simulation: true
+    keyboard_simulation: true
+
+# 代理池配置
+proxy:
+  # 代理源类型
+  sources:
+    - type: "file"
+      path: "config/proxies.json"
+    - type: "api"
+      url: ""  # 可配置代理 API
+    - type: "tor"
+      enabled: false
+      ports: [9050, 9051, 9052]
+
+  # 代理验证
+  validation:
+    check_url: "https://www.amazon.com"
+    timeout: 10000
+    cache_ttl: 300000  # 5分钟缓存
+
+  # 代理轮换策略
+  rotation:
+    strategy: "round_robin"  # round_robin, least_used, random
+    max_failures: 3         # 连续失败后切换代理
+    cooldown: 60000         # 代理冷却时间 (毫秒)
+
+# 浏览器配置
+browser:
+  # 浏览器类型
+  type: "playwright"  # playwright, puppeteer
+
+  # 启动选项
+  launch:
+    headless: true
+    devtools: false
+
+  # 视口设置 (如果启用随机)
+  viewport:
+    random: true
+    presets:
+      - {width: 1920, height: 1080}
+      - {width: 1366, height: 768}
+      - {width: 1440, height: 900}
+      - {width: 1536, height: 864}
+
+  # 用户代理
+  user_agent:
+    random: true
+    pool:
+      - "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+      - "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+      - "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:123.0) Gecko/20100101 Firefox/123.0"
+      - "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.3.1 Safari/605.1.15"
+
+  # 语言设置
+  locale:
+    random: false
+    default: "en-US"
+    pool: ["en-US", "zh-CN", "ja-JP", "de-DE", "en-GB"]
+
+  # 时区设置
+  timezone:
+    random: false
+    default: "America/New_York"
+    pool: ["America/New_York", "Asia/Shanghai", "Asia/Tokyo", "Europe/London", "Europe/Berlin"]
+
+# 并发调度器配置
+scheduler:
+  # 最大并发实例数
+  max_concurrent: 5
+
+  # 队列配置
+  queue:
+    type: "memory"  # memory, redis
+    max_size: 10000
+    persistence: true
+
+  # 任务优先级
+  priority:
+    levels: ["low", "normal", "high", "urgent"]
+    default: "normal"
+
+  # 批处理配置
+  batch:
+    enabled: true
+    size: 10              # 每批处理数量
+    delay: 2000           # 批次间延迟 (毫秒)
+
+# Actions 配置
+actions:
+  # Action 超时
+  timeout: 60000
+
+  # Action 重试
+  retry:
+    max_attempts: 2
+    on_failure: "continue"  # continue, abort, skip
+
+  # 截图配置
+  screenshot:
+    on_error: true
+    on_success: false
+    format: "png"
+    quality: 80
+
+  # 页面转储
+  dump:
+    on_error: true
+    format: "html"
+
+# 数据提取配置
+extractor:
+  # 提取引擎
+  engine: "dom"  # dom, ai, hybrid
+
+  # 字段配置
+  fields:
+    - asin
+    - title
+    - price
+    - rating
+    - reviews_count
+    - availability
+    - bullet_points
+    - images
+    - description
+    - features
+    - reviews
+
+  # AI 提取配置 (如果使用)
+  ai:
+    provider: ""  # openai, anthropic, etc.
+    model: ""
+    max_tokens: 4000
+
+# 存储配置
+storage:
+  # 主存储类型
+  type: "sqlite"  # sqlite, postgres, mysql, mongodb
+
+  # SQLite 配置
+  sqlite:
+    path: "data/amazon_scraper.db"
+    pool_size: 5
+
+  # 导出格式
+  export:
+    formats: ["json", "csv", "xlsx"]
+    directory: "data/exports"
+
+  # 去重配置
+  deduplication:
+    enabled: true
+    key: "asin"  # 用作唯一标识的字段
+
+# 监控配置
+monitor:
+  # Web 仪表板
+  dashboard:
+    enabled: true
+    host: "127.0.0.1"
+    port: 8080
+
+  # 指标收集
+  metrics:
+    enabled: true
+    retention_days: 30
+
+  # 告警配置
+  alerts:
+    enabled: true
+    channels: ["log"]  # log, email, webhook
+    rules:
+      - condition: "error_rate > 0.5"
+        severity: "warning"
+      - condition: "proxy_failure_rate > 0.8"
+        severity: "critical"
+
+# 日志配置
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR, CRITICAL
+  format: "json"  # json, text
+  handlers:
+    - type: "file"
+      path: "logs/amazon-scraper.log"
+      max_size: 10485760  # 10MB
+      backup_count: 5
+    - type: "console"
+      colored: true
+
+# 性能配置
+performance:
+  # 内存限制
+  memory_limit_mb: 2048
+
+  # CPU 限制 (0 = 无限制)
+  cpu_limit: 0
+
+  # 磁盘空间检查
+  min_disk_space_mb: 500
+
+  # 垃圾回收
+  gc_interval: 3600000  # 每小时 (毫秒)
